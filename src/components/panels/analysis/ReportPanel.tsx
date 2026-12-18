@@ -25,6 +25,7 @@ import { ANNOTATION_INFO, isBasicAnnotation } from "@/utils/annotation";
 import { getGameStats, getMainLine } from "@/utils/chess";
 
 import ReportModal from "./ReportModal";
+import PlyReview from "./PlyReview";
 
 function ReportPanel() {
   const { t } = useTranslation();
@@ -109,6 +110,7 @@ function ReportPanel() {
             <AccuracyCard side="black" accuracy={stats.blackAccuracy} cpl={stats.blackCPL} />
           </SimpleGrid>
         )}
+        <PlyReview />
 
         {hasScores || inProgress ? (
           <Paper withBorder p="sm">

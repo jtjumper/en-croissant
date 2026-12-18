@@ -1,17 +1,20 @@
 "use no memo";
-import { AppShellSection, Stack, Tooltip } from "@mantine/core";
+import { AppShellSection, Stack, Tooltip, UnstyledButton } from "@mantine/core";
 import {
   type Icon,
   IconChess,
   IconCpu,
   IconDatabase,
   IconFiles,
+  IconFlag,
   IconSettings,
   IconUser,
 } from "@tabler/icons-react";
 import { Link, useMatchRoute } from "@tanstack/react-router";
 import cx from "clsx";
+import { useSetAtom } from "jotai";
 import { useTranslation } from "react-i18next";
+import { trapsOpenAtom, TrapsModal } from "./panels/analysis/PlyReview";
 import classes from "./Sidebar.module.css";
 
 interface NavbarLinkProps {
@@ -51,6 +54,7 @@ const linksdata = [
 
 export function SideBar() {
   const { t } = useTranslation();
+  const setTrapsOpen = useSetAtom(trapsOpenAtom);
 
   const links = linksdata.map((link) => (
     <NavbarLink {...link} label={t(`SideBar.${link.label}`)} key={link.label} />
@@ -61,6 +65,11 @@ export function SideBar() {
       <AppShellSection grow>
         <Stack justify="center" gap={0}>
           {links}
+          <Tooltip label="Opening traps" position="right">
+            <UnstyledButton className={classes.link} onClick={() => setTrapsOpen(true)}>
+              <IconFlag size="1.5rem" stroke={1.5} />
+            </UnstyledButton>
+          </Tooltip>
         </Stack>
       </AppShellSection>
       <AppShellSection>
@@ -68,6 +77,7 @@ export function SideBar() {
           <NavbarLink icon={IconSettings} label={t("SideBar.Settings")} url="/settings" />
         </Stack>
       </AppShellSection>
+      <TrapsModal />
     </>
   );
 }

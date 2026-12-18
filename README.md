@@ -22,10 +22,14 @@
 
 En-Croissant is an open-source, cross-platform chess GUI that aims to be powerful, customizable and easy to use.
 
+This fork keeps Francisco B. Salgueiro's program and adds the review tools from [Ply](https://github.com/jtjumper/ply): the coach, stage accuracy, line retries, and the opening-trap list. It stays under GPL-3.0.
+
 ## Features
 
 - Store and analyze your games from [lichess.org](https://lichess.org) and [chess.com](https://chess.com)
 - Multi-engine analysis. Supports all UCI engines
+- Ply review on the report: a coach for threats, targets, and opening theory, accuracy split into opening, middlegame, and endgame, and Line / Retry against the engine
+- Opening traps from the sidebar, loaded onto the board
 - Prepare a repertoire and train it with spaced repetition
 - Simple engine and database installation and management
 - Create, manage and search databases containing millions of games with advanced filtering and fast position search
