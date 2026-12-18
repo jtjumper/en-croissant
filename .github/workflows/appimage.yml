@@ -1,0 +1,75 @@
+name: AppImage
+
+on:
+  workflow_dispatch:
+
+jobs:
+  appimage:
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            libwebkit2gtk-4.1-0=2.44.0-2 \
+            libwebkit2gtk-4.1-dev=2.44.0-2 \
+            libjavascriptcoregtk-4.1-0=2.44.0-2 \
+            libjavascriptcoregtk-4.1-dev=2.44.0-2 \
+            gir1.2-javascriptcoregtk-4.1=2.44.0-2 \
+            gir1.2-webkit2-4.1=2.44.0-2 \
+            libappindicator3-dev \
+            librsvg2-dev \
+            patchelf
+
+      - name: Rust setup
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Rust cache
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "pnpm"
+
+      - name: Install app dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build the AppImage
+        env:
+          AIX_EXTENSION_TARGET: linux_amd64
+          AIX_EXTENSION_FORCE_DOWNLOAD: "1"
+          CI: false
+        run: pnpm tauri build --bundles appimage --config '{"bundle":{"createUpdaterArtifacts":false}}'
+
+      - name: Publish the AppImage
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ply-appimage
+          name: En Croissant fork AppImage
+          overwrite_files: true
+          files: src-tauri/target/release/bundle/appimage/*.AppImage
+          body: |
+            Linux AppImage of the jtjumper/en-croissant fork, with Ply's coach, stage ratings, line retries, and opening traps.
+
+            ```
+            chmod +x en-croissant_0.16.2_amd64.AppImage
+            ./en-croissant_0.16.2_amd64.AppImage
+            ```
+
+            If FUSE is missing: `./en-croissant_0.16.2_amd64.AppImage --appimage-extract-and-run`
+
+            This build is not signed for the upstream updater.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
